@@ -25,4 +25,5 @@ class MediaResponse(BaseModel):
     title: str
     media_type: MediaType
     premiere_date: date | None
+    poster_path: str| None = None
     model_config = ConfigDict(from_attributes=True)

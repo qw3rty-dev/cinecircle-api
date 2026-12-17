@@ -222,12 +222,7 @@ class FeedService:
                 "downvotes": votes["downvotes"],
                 "my_vote": my_vote_types.get(review.id),
                 "created_at": review.created_at,
-                "media": {
-                    "id": review.media.id,
-                    "title": review.media.title,
-                    "media_type": review.media.media_type,
-                    "premiere_date": review.media.premiere_date,
-                },
+                "media": review.media,
             }
             results.append(item)
 

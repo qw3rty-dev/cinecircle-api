@@ -273,12 +273,7 @@ class ReviewService:
             "downvotes": 0,
             "my_vote": None,
             "created_at": review.created_at,
-            "media": {
-                "id": review.media.id,
-                "title": review.media.title,
-                "media_type": review.media.media_type,
-                "premiere_date": review.media.premiere_date,
-            },
+            "media": review.media,
         }
 
     async def vote(
@@ -518,12 +513,7 @@ class ReviewService:
                 "downvotes": votes["downvotes"],
                 "my_vote": my_vote_types.get(review.id),
                 "created_at": review.created_at,
-                "media": {
-                    "id": review.media.id,
-                    "title": review.media.title,
-                    "media_type": review.media.media_type,
-                    "premiere_date": review.media.premiere_date,
-                },
+                "media": review.media
             }
             results.append(item)
 
@@ -555,12 +545,7 @@ class ReviewService:
         my_vote = my_vote_types.get(review_id)
 
         return {
-            "media": {
-                "id": review.media.id,
-                "title": review.media.title,
-                "media_type": review.media.media_type,
-                "premiere_date": review.media.premiere_date,
-            },
+            "media": review.media,
             "review": {
                 "id": review.id,
                 "user": {"id": review.user.id, "username": review.user.username},
@@ -612,12 +597,7 @@ class ReviewService:
             "downvotes": downvotes,
             "my_vote": my_vote,
             "created_at": review.created_at,
-            "media": {
-                "id": review.media.id,
-                "title": review.media.title,
-                "media_type": review.media.media_type,
-                "premiere_date": review.media.premiere_date,
-            },
+            "media": review.media
         }
 
     async def delete_review(self, review_id: int, db: AsyncSession, current_user: User):
