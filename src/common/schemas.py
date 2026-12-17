@@ -22,6 +22,7 @@ class MessageResponse(BaseModel):
 
 class MediaResponse(BaseModel):
     id: int
+    tmdb_id: int
     title: str
     media_type: MediaType
     premiere_date: date | None
