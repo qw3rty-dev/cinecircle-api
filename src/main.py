@@ -5,6 +5,7 @@ import httpx
 import redis.asyncio as redis
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
@@ -41,6 +42,18 @@ app = FastAPI(
 app.include_router(api_router_v1)
 app.include_router(router)
 
+origins = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "https://cinecircle-delta.vercel.app"
+            ]
+app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_credentials=False,
+        allow_methods=[""],
+        allow_headers=[""],
+)
 # @app.get("/home")
 # @limiter.limit("5/minute")
 # async def homepage(request: Request):
