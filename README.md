@@ -56,7 +56,7 @@ The project integrates with [The Movie Database (TMDB)](https://www.themoviedb.o
 | Argon2 | Password hashing |
 | HTTPX | Asynchronous HTTP requests |
 | TMDB API | External movie and TV data |
-| Resend | Transactional email |
+| Brevo | Transactional email |
 | APScheduler | Scheduled jobs |
 | Pytest | Automated testing |
 
@@ -142,7 +142,7 @@ For request schemas, parameters, authentication requirements, and response examp
 - Python 3.12 or a compatible Python version.
 - PostgreSQL.
 - A TMDB API Read Access Token.
-- A Resend API key for email functionality.
+- A Brevo API key for email functionality.
 
 ### 1. Clone the repository
 
@@ -194,11 +194,11 @@ ALGORITHM = "HS256"
 
 ACCESS_TOKEN = "Bearer {your-tmdb-read-access-token}"
 
-RESEND_API_KEY = your-resend-api-key
+BREVO_API_KEY = your-brevo-api-key
 
 FROM_EMAIL = your-verified-sender@example.com
 ```
-Use your own credentials and a strong, randomly generated secret key. Configure a verified sender address in Resend.
+Use your own credentials and a strong, randomly generated secret key.
 
 
 ### 5. Apply database migrations

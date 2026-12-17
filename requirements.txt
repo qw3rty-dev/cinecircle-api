@@ -35,7 +35,6 @@ pytest-asyncio==1.4.0
 python-dotenv==1.2.3
 python-multipart==0.0.32
 requests==2.34.2
-resend==2.49.1
 redis==8.1.0
 ruff==0.16.10
 slowapi==0.1.10

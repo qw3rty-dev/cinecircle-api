@@ -1,16 +1,33 @@
 import os
 
-import resend
+import httpx
 from dotenv import load_dotenv
 
 load_dotenv()
 FROM_EMAIL = os.getenv("FROM_EMAIL")
-RESEND_API_KEY = os.getenv("RESEND_API_KEY")
-resend.api_key = RESEND_API_KEY
-
+BREVO_API_KEY = os.getenv("BREVO_API_KEY")
+BREVO_URL = os.getenv("BREVO_URL")
 
 def send_email(to, subject, html):
-    resend.Emails.send({"from": FROM_EMAIL, "to": to, "subject": subject, "html": html})
+    # resend.Emails.send({"from": FROM_EMAIL, "to": to, "subject": subject, "html": html})
+    response = httpx.post(
+        BREVO_URL,
+        headers={
+            "api-key": BREVO_API_KEY,
+            "accept": "application/json"
+        },
+        json={
+            "sender":{
+                "name": "CineCircle",
+                "email": FROM_EMAIL
+            },
+            "to": [{"email": to}],
+            "subject": subject,
+            "htmlContent": html 
+        },
+        timeout=15.0
+    )
+    response.raise_for_status()
 
 
 def send_verification_mail(username, email, verification_code):
