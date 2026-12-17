@@ -182,9 +182,10 @@ class MediaService:
         db: AsyncSession,
         current_user: User,
         client: httpx.AsyncClient,
+        redis_client: redis.Redis
     ):
         media_id = await MediaService.get_or_create_media(
-            tmdb_id, media_type, db, client
+            tmdb_id, media_type, db, client, redis_client
         )
         existing_activities = (
             await db.scalars(

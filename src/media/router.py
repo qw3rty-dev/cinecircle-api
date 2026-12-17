@@ -131,8 +131,9 @@ async def set_media_activity(
 ):
     try:
         client = request.app.state.http_client
+        redis_client = request.app.state.redis
         return await media_service.set_media_activity(
-            tmdb_id, media_type, activity, db, current_user, client
+            tmdb_id, media_type, activity, db, current_user, client, redis_client
         )
     except TMDBServiceError:
         raise HTTPException(
