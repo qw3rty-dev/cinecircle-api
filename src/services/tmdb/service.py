@@ -163,3 +163,16 @@ async def get_by_id(client: httpx.AsyncClient, redis_client:redis, tmdb_id: int,
     data = await request_data(client, url)
     await set_cache(key,3600,data,redis_client)
     return data
+
+async def get_tmdb_reviews(client: httpx.AsyncClient, redis_client:redis, tmdb_id:int, media_type: MediaType):
+
+    key = f"reviews:{tmdb_id}:{media_type.value}"
+    cached_result = await get_cache(key,redis_client)
+    if cached_result is not None:
+        return cached_result
+    url = f"https://api.themoviedb.org/3/{media_type.value}/{tmdb_id}/reviews"
+    data = await request_data(client, url)
+    await set_cache(key,604800,data,redis_client)
+    return data
+
+

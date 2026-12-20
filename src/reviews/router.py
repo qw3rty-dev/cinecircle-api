@@ -17,6 +17,7 @@ from src.security.jwt_handler import (
     get_current_user_optional,
     get_current_verified_user,
 )
+from src.services.review_summary_service.service import get_tmdb_reviews_summary
 from src.services.tmdb.exceptions import TMDBServiceError
 
 from .schemas import (
@@ -29,6 +30,7 @@ from .schemas import (
     PaginatedMyReviewResponse,
     PaginatedReviewResponse,
     ReviewResponse,
+    ReviewSummaryResponse,
     UpdateCommentRequest,
     UpdateReviewRequest,
     VoteResponse,
@@ -143,6 +145,33 @@ async def get_media_reviews_by_tmdb_id(
             current_user,
             client,
             redis_client
+        )
+    except TMDBServiceError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="TMDB service didn't respond.",
+        )
+
+@limiter.limit("10/minute")
+@limiter.limit("3/second")
+@router.get(
+    "/tmdb_reviews/summary",
+    response_model=ReviewSummaryResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def get_tmdb_review_summary(
+    request: Request,
+    tmdb_id: int,
+    media_type: MediaType,
+):
+    try:
+        client = request.app.state.http_client
+        redis_client = request.app.state.redis
+        return await get_tmdb_reviews_summary(
+            tmdb_id,
+            media_type,
+            client,
+            redis_client,
         )
     except TMDBServiceError:
         raise HTTPException(

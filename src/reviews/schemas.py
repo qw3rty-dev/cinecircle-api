@@ -117,3 +117,21 @@ class PaginatedCommentResponse(BaseModel):
 class VoteResponse(BaseModel):
     vote_type: VoteType | None
     model_config = ConfigDict(from_attributes=True)
+
+
+class GroqReviewResponse(BaseModel):
+    overview: str
+    positives: list[str]
+    negatives: list[str]
+    model_config = ConfigDict(extra="forbid")
+
+class SummaryMeta(BaseModel):
+    reviews_analyzed: int
+    total_reviews: int
+    generated_at: datetime
+
+class ReviewSummaryResponse(BaseModel):
+    meta: SummaryMeta
+    summary: GroqReviewResponse
+
+
