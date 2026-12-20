@@ -17,8 +17,10 @@ client = AsyncGroq(api_key=GROQ_API_KEY)
 
 
 def extract_reviews(data):
-    results = data.get("results")
     reviews=[]
+    if data.get("total_results") == 0:
+        return reviews
+    results = data.get("results")
     for review in results:
         item = {
             "rating": review.get("author_details", {}).get("rating"),
@@ -69,16 +71,25 @@ async def get_tmdb_reviews_summary(tmdb_id,media_type,client,redis_client):
     
     tmdb_review_data = await get_tmdb_reviews(client,redis_client,tmdb_id,media_type)
     reviews= extract_reviews(tmdb_review_data)
-    groq_response = await groq_summary_generator(reviews)
     meta = {
         "reviews_analyzed": len(reviews),
         "total_reviews": tmdb_review_data.get("total_results"),
         "generated_at": str(datetime.now(UTC))
     }
-    summary = {
-        "meta":meta,
-        "summary":groq_response
+    summary_response = {
+        "meta":meta
     }
-    await set_cache(key,604800,summary,redis_client)
+    if reviews == []:
+        empty_summary = {
+            "overview": "No reviews available yet to generate a summary.",
+            "positives":[],
+            "negatives":[]
+        }
+        summary_response["summary"] = empty_summary
+        await set_cache(key,3600,summary_response,redis_client)
+    else:
+        groq_response = await groq_summary_generator(reviews)
+        summary_response["summary"] = groq_response
+        await set_cache(key,604800,summary_response,redis_client)
     # print(f"took {time.perf_counter() - start:.2f}s")
-    return summary
+    return summary_response
