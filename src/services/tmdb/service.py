@@ -1,17 +1,15 @@
 import asyncio
-import os
 
 import httpx
 import redis.asyncio as redis
-from dotenv import load_dotenv
 
+from src.core.config import settings
 from src.enums import MediaType
 from src.services.redis_service.cache_media import get_cache, set_cache
 
 from .exceptions import TMDBServiceError
 
-load_dotenv()
-ACCESS_TOKEN = os.getenv("ACCESS_TOKEN")
+TMDB_ACCESS_TOKEN = settings.TMDB_ACCESS_TOKEN.get_secret_value()
 
 RETRY_STATUS_CODES = {429, 500, 502, 503, 504}
 MAX_RETRIES = 3
@@ -21,7 +19,7 @@ async def request_data(client: httpx.AsyncClient, url:str , params: dict | None 
     headers = {
         "User-Agent": "CineSearch/1.0 (+https://example.com)",
         "accept": "application/json",
-        "Authorization": ACCESS_TOKEN,
+        "Authorization": TMDB_ACCESS_TOKEN,
     }
     print("Calling TMDB....\n")
     for attempt in range(1, MAX_RETRIES + 1):

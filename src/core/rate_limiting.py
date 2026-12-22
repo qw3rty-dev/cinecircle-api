@@ -1,14 +1,12 @@
-import os
-
-from dotenv import load_dotenv
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 
-load_dotenv()
-REDIS_URL = os.getenv("REDIS_URL")
+from src.core.config import settings
+
+REDIS_URL = settings.REDIS_URL
 
 limiter = Limiter(
     key_func=get_remote_address,
     storage_uri=REDIS_URL,
-    enabled= True    # Turn it to false while testing
+    enabled= False    # Turn it to false while testing
 )

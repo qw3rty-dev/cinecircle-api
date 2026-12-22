@@ -1,12 +1,10 @@
-import os
-
 import httpx
-from dotenv import load_dotenv
 
-load_dotenv()
-FROM_EMAIL = os.getenv("FROM_EMAIL")
-BREVO_API_KEY = os.getenv("BREVO_API_KEY")
-BREVO_URL = os.getenv("BREVO_URL")
+from src.core.config import settings
+
+FROM_EMAIL = settings.FROM_EMAIL
+BREVO_API_KEY = settings.BREVO_API_KEY.get_secret_value()
+BREVO_URL = settings.BREVO_URL
 
 def send_email(to, subject, html):
     # resend.Emails.send({"from": FROM_EMAIL, "to": to, "subject": subject, "html": html})

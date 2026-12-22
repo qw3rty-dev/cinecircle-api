@@ -1,16 +1,14 @@
-import os
 from datetime import UTC, datetime
 
-from dotenv import load_dotenv
 from groq import AsyncGroq
 
+from src.core.config import settings
 from src.services.redis_service.cache_media import get_cache, set_cache
 from src.services.tmdb.service import get_tmdb_reviews
 
 from .schema import GroqReviewResponse
 
-load_dotenv()
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_API_KEY = settings.GROQ_API_KEY.get_secret_value()
 
 client = AsyncGroq(api_key=GROQ_API_KEY)
 

@@ -1,4 +1,3 @@
-import os
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -11,12 +10,15 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import NullPool
 
+from src.core.config import settings
 from src.db import Base, get_db
 from src.main import app
 from src.models import User
 
-TEST_DATABASE_URL = os.environ["TEST_DATABASE_URL"]
+TEST_DATABASE_URL = settings.TEST_DATABASE_URL
 
+if not TEST_DATABASE_URL:
+    raise RuntimeError("TEST_DATABASE_URL is not configured")
 
 
 @pytest.fixture(scope="session")

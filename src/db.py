@@ -1,11 +1,10 @@
-import os
 
-from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
-load_dotenv()
-DATABASE_URL = os.getenv("DATABASE_URL")
+from src.core.config import settings
+
+DATABASE_URL = settings.DATABASE_URL
 
 engine = create_async_engine(url=DATABASE_URL)
 

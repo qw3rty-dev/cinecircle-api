@@ -1,21 +1,19 @@
-import os
 from contextlib import asynccontextmanager
 
 import httpx
 import redis.asyncio as redis
-from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from src.api.v1.router import api_router_v1
+from src.core.config import settings
 from src.core.rate_limiting import limiter
 from src.home.router import router
 from src.scheduler.scheduler import configure_scheduler, scheduler
 
-load_dotenv()
-REDIS_URL = os.getenv("REDIS_URL")
+REDIS_URL = settings.REDIS_URL
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
