@@ -26,25 +26,44 @@ oauth2_scheme_optional = OAuth2PasswordBearer(
 
 def create_token_access(user_id: int):
     expire = datetime.now(UTC) + timedelta(minutes=30)
-    payload = {"sub": str(user_id), "exp": expire}
+    payload = {"sub": str(user_id),
+               "exp": expire, 
+               "token_type": "access"}
 
     return jwt.encode(payload, SECRET_KEY, ALGORITHM)
 
+def create_refresh_token(user_id: int):
+    expire = datetime.now(UTC) + timedelta(days=7)
+    payload = {"sub": str(user_id),
+               "exp": expire, 
+               "token_type": "refresh"}
+    return jwt.encode(payload, SECRET_KEY, ALGORITHM)
+
+def _verify_token(token: str, expected_type: str):
+    try:
+        payload = jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM],
+            options={"require": ["sub", "exp", "token_type"]},
+        )
+        if payload["token_type"] != expected_type:
+            raise jwt.InvalidTokenError("Wrong token type")
+
+        return int(payload["sub"])
+
+    except (jwt.InvalidTokenError, ValueError):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Invalid {expected_type} token"
+        )
+
 
 def verify_token_access(token: str):
-    try:
-        payload = jwt.decode(token, SECRET_KEY, [ALGORITHM])
-    except jwt.InvalidTokenError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid access token"
-        )
-    sub = payload.get("sub")
-    if not sub:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized"
-        )
-    user_id = int(sub)
-    return user_id
+    return _verify_token(token, "access")
+
+
+def verify_refresh_token(token: str):
+    return _verify_token(token, "refresh")
 
 
 async def get_current_user(
@@ -98,23 +117,5 @@ def get_current_verified_user(current_user: User = Depends(get_current_user)):
     return current_user
 
 
-def create_refresh_token(user_id: int):
-    expire = datetime.now(UTC) + timedelta(days=7)
-    payload = {"sub": str(user_id), "exp": expire}
-    return jwt.encode(payload, SECRET_KEY, ALGORITHM)
 
 
-def verify_refresh_token(token: str):
-    try:
-        payload = jwt.decode(token, SECRET_KEY, [ALGORITHM])
-    except jwt.InvalidTokenError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token"
-        )
-    sub = payload.get("sub")
-    if not sub:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Unauthorized"
-        )
-    user_id = int(sub)
-    return user_id
