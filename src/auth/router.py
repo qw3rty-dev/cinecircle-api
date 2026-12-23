@@ -66,8 +66,9 @@ async def refresh(request: Request, data: RefreshRequest, db: AsyncSession = Dep
 
 
 @router.post("/logout", response_model=MessageResponse, status_code=status.HTTP_200_OK)
+@limiter.limit("5/minute")
 async def logout(
-    current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
+    request: Request,current_user: User = Depends(get_current_user), db: AsyncSession = Depends(get_db)
 ):
 
     return await auth_service.logout(current_user, db)

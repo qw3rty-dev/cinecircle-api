@@ -152,13 +152,13 @@ async def get_media_reviews_by_tmdb_id(
             detail="TMDB service didn't respond.",
         )
 
-@limiter.limit("10/minute")
-@limiter.limit("3/second")
 @router.get(
     "/tmdb_reviews/summary",
     response_model=ReviewSummaryResponse,
     status_code=status.HTTP_200_OK,
 )
+@limiter.limit("10/minute")
+@limiter.limit("3/second")
 async def get_tmdb_review_summary(
     request: Request,
     tmdb_id: int,
