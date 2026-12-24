@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from src.common.utils import generate_meta, get_media_info
+from src.common.utils import generate_meta, get_detailed_media_info
 from src.enums import MediaActivityType, MediaType
 from src.media.service import get_genre_names
 from src.models import Follow, Media, MediaActivity, Review, User
@@ -173,16 +173,16 @@ async def recommendations(
     if not 1 <= page <= len(candidates_items):
         return {"page": page, "results": []}
     (selected_id, selected_media_type) = candidates_items[page - 1]
-    results = (await get_recommendation(selected_media_type, selected_id, redis_client, client))[
+    results = (await get_recommendation(selected_media_type, selected_id, 1, redis_client, client))[
         "results"
     ]
     watched = await watched_ids(db, current_user)
-    genres_info = await get_genre_names(db)
+    genres_info = await get_genre_names(db,redis_client)
     recommendation_results = []
     for item in results:
         if (item["id"], selected_media_type) not in watched:
             recommendation_results.append(
-                get_media_info(
+                get_detailed_media_info(
                     item, item.get("media_type", selected_media_type.value), genres_info
                 )
             )

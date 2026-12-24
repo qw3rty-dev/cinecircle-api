@@ -5,13 +5,14 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.common.utils import get_media_info
+from src.common.utils import get_detailed_media_info, get_media_info
 from src.enums import MediaActivityType, MediaType, SearchMediaType
 from src.models import Genre, Media, MediaActivity, MediaGenre, User
 from src.services.redis_service.cache_media import get_cache, set_cache
 from src.services.tmdb.service import (
     get_by_id,
     get_genres,
+    get_recommendation,
     search_movie,
     search_tv,
     trending_movies,
@@ -96,9 +97,8 @@ async def get_or_fetch(
     }
 
     media = tmdb_response.get("results")
-    genres_info = await get_genre_names(db,redis_client)
     for item in media:
-        movie_info = get_media_info(item, media_type.value, genres_info)
+        movie_info = get_media_info(item, media_type.value)
         results.append(movie_info)
     search_results["results"] = results
     return search_results
@@ -178,8 +178,31 @@ class MediaService:
     ):
         media = await get_by_id(client, redis_client, tmdb_id, media_type)
         genres_info = await get_genre_names(db,redis_client)
-        return get_media_info(media, media_type.value, genres_info)
+        return get_detailed_media_info(media, media_type.value, genres_info)
+    
+    async def get_recommendations_by_id(
+        self,
+        media_type: MediaType,
+        tmdb_id: int,
+        page:int,
+        redis_client:redis.Redis,
+        client: httpx.AsyncClient
+    ):
+        data = await get_recommendation(media_type, tmdb_id, page, redis_client, client)
+        # return recommendations
+        results = []
+        recommendation_response = {
+            "page": page,
+            "total_pages": data.get("total_pages") or 0,
+            "total_results": data.get("total_results") or 0,
+        }
+        media = data.get("results")
+        for item in media:
+            movie_info = get_media_info(item, media_type.value)
+            results.append(movie_info)
 
+        recommendation_response["results"] = results
+        return recommendation_response
     async def set_media_activity(
         self,
         tmdb_id: int,
@@ -247,7 +270,7 @@ class MediaService:
 
         media = await get_by_id(client, redis_client, tmdb_id, media_type)
         genres_info = await get_genre_names(db,redis_client)
-        data = get_media_info(media, media_type.value, genres_info)
+        data = get_detailed_media_info(media, media_type.value, genres_info)
         new_media = Media(
             tmdb_id=tmdb_id,
             media_type=media_type,

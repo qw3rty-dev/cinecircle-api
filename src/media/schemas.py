@@ -4,26 +4,31 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 
-class MovieResult(BaseModel):
+class MovieCard(BaseModel):
     tmdb_id: int
     media_type: Literal["movie"]
     poster_path: str | None
-    genres: list
     title: str
-    overview: str | None
     release_date: date | None
     model_config = ConfigDict(from_attributes=True)
 
+class MovieResult(MovieCard):
+    genres: list
+    overview: str | None
 
-class TvResult(BaseModel):
+
+class TvCard(BaseModel):
     tmdb_id: int
     media_type: Literal["tv"]
     poster_path: str | None
-    genres: list
     name: str
-    overview: str | None
     first_air_date: date | None
     model_config = ConfigDict(from_attributes=True)
+
+
+class TvResult(TvCard):
+    genres: list
+    overview: str | None
 
 
 class SearchMovieResponse(BaseModel):
@@ -31,7 +36,7 @@ class SearchMovieResponse(BaseModel):
     page: int
     total_pages: int
     total_results: int
-    results: list[MovieResult]
+    results: list[MovieCard]
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -40,7 +45,7 @@ class SearchTvResponse(BaseModel):
     page: int
     total_pages: int
     total_results: int
-    results: list[TvResult]
+    results: list[TvCard]
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -49,7 +54,7 @@ class SearchAllResponse(BaseModel):
     page: int
     total_pages: int
     total_results: int
-    results: list[MovieResult | TvResult]
+    results: list[MovieCard | TvCard]
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -57,7 +62,7 @@ class TrendingMovieResponse(BaseModel):
     page: int
     total_pages: int
     total_results: int
-    results: list[MovieResult]
+    results: list[MovieCard]
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -65,5 +70,13 @@ class TrendingTvResponse(BaseModel):
     page: int
     total_pages: int
     total_results: int
-    results: list[TvResult]
+    results: list[TvCard]
+    model_config = ConfigDict(from_attributes=True)
+
+
+class MediaRecommendationsResponse(BaseModel):
+    page: int
+    total_pages:int
+    total_results: int
+    results: list[MovieCard | TvCard]
     model_config = ConfigDict(from_attributes=True)

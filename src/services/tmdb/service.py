@@ -71,16 +71,17 @@ async def get_genres(client: httpx.AsyncClient):
 
 
 async def get_recommendation(
-    media_type: MediaType, tmdb_id: int, redis_client:redis, client: httpx.AsyncClient
+    media_type: MediaType, tmdb_id: int, page:int, redis_client:redis, client: httpx.AsyncClient
 ):
     
-    key = f"recommendation:{tmdb_id}:{media_type.value}"
+    key = f"recommendation:{tmdb_id}:{media_type.value}:{page}"
     cached_result = await get_cache(key,redis_client)
     if cached_result is not None:
         return cached_result
     
-    url = f"https://api.themoviedb.org/3/{media_type.value}/{tmdb_id}/recommendations?language=en-US&page=1"
-    data = await request_data(client, url)
+    url = f"https://api.themoviedb.org/3/{media_type.value}/{tmdb_id}/recommendations?language=en-US"
+    params = {"page":page}
+    data = await request_data(client, url, params)
     await set_cache(key,86400,data,redis_client)
 
     return data
@@ -158,7 +159,8 @@ async def get_by_id(client: httpx.AsyncClient, redis_client:redis, tmdb_id: int,
         return cached_result
     
     url = f"https://api.themoviedb.org/3/{media_type.value}/{tmdb_id}"
-    data = await request_data(client, url)
+    params = {"append_to_response": "recommendations"} 
+    data = await request_data(client, url, params)
     await set_cache(key,3600,data,redis_client)
     return data
 

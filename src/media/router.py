@@ -10,6 +10,7 @@ from src.security.jwt_handler import get_current_user
 from src.services.tmdb.exceptions import TMDBServiceError
 
 from .schemas import (
+    MediaRecommendationsResponse,
     MovieResult,
     SearchAllResponse,
     SearchMovieResponse,
@@ -100,12 +101,31 @@ async def trending_tv(
 @limiter.limit("60/minute")
 @limiter.limit("5/second")
 async def get_by_id(
-    request: Request, id: int, media_type: MediaType, db: AsyncSession = Depends(get_db)
+    request: Request, tmdb_id: int, media_type: MediaType, db: AsyncSession = Depends(get_db)
 ):
     try:
         client = request.app.state.http_client
         redis_client = request.app.state.redis
-        results = await media_service.get_by_id(id, media_type, client, redis_client, db)
+        results = await media_service.get_by_id(tmdb_id, media_type, client, redis_client, db)
+        return results
+    except TMDBServiceError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="TMDB service didn't respond",
+        )
+    
+@router.get(
+    "/recommendations/{tmdb_id}",response_model=MediaRecommendationsResponse,status_code=status.HTTP_200_OK
+)
+@limiter.limit("60/minute")
+@limiter.limit("5/second")
+async def get_recommendations_by_id(
+    request: Request, tmdb_id: int, media_type: MediaType, page:int=1
+):
+    try:
+        client = request.app.state.http_client
+        redis_client = request.app.state.redis
+        results = await media_service.get_recommendations_by_id(media_type, tmdb_id, page, redis_client, client)
         return results
     except TMDBServiceError:
         raise HTTPException(

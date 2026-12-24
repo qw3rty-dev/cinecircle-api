@@ -18,8 +18,20 @@ def get_genres_name_by_id(genre_info, genre_ids):
     return results
 
 
-def get_media_info(item, media_type: str, genres_info: list):
+def get_media_info(item, media_type: str):
 
+    movie_info = {
+        "tmdb_id": item["id"],
+        "media_type": media_type,
+        "poster_path": item.get("poster_path"),
+        "title": item.get("title"),
+        "name": item.get("name"),
+        "release_date": str_to_date(item.get("release_date")),
+        "first_air_date": str_to_date(item.get("first_air_date")),
+    }
+    return movie_info
+
+def get_detailed_media_info(item, media_type: str, genres_info: list):
     genres = item.get("genres") or get_genres_name_by_id(
         genres_info, item.get("genre_ids")
     )
