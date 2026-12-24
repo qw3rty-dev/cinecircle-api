@@ -49,14 +49,6 @@ app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
         allow_credentials=False,
-        allow_methods=[""],
-        allow_headers=[""],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"]
 )
-# @app.get("/home")
-# @limiter.limit("5/minute")
-# async def homepage(request: Request):
-#     return "test"
-# @app.get("/mars")
-# @limiter.limit("5/minute")
-# async def homepage_s(request: Request):
-#     return {"key": "value"}
