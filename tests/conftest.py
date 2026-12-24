@@ -17,6 +17,9 @@ from src.models import User
 
 TEST_DATABASE_URL = settings.TEST_DATABASE_URL
 
+if TEST_DATABASE_URL == settings.DATABASE_URL:
+    raise RuntimeError("Cannot run tests against the main database")
+
 if not TEST_DATABASE_URL:
     raise RuntimeError("TEST_DATABASE_URL is not configured")
 
@@ -65,9 +68,9 @@ async def client(db_session):
     mock_http_client = MagicMock()
     mock_http_client.get = AsyncMock()
     
-    mock_redis = MagicMock()
-    mock_redis.get = AsyncMock(return_value=None)
-    mock_redis = AsyncMock(return_value=True)
+    mock_redis = AsyncMock()
+    mock_redis.get.return_value = None
+    mock_redis.set.return_value = True
 
     app.state.http_client = mock_http_client
     app.state.redis = mock_redis
