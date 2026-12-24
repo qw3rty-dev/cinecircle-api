@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.common.utils import get_media_info
 from src.enums import MediaActivityType, MediaType, SearchMediaType
 from src.models import Genre, Media, MediaActivity, MediaGenre, User
+from src.services.redis_service.cache_media import get_cache, set_cache
 from src.services.tmdb.service import (
     get_by_id,
     get_genres,
@@ -41,11 +42,16 @@ async def fetch_existing_genres_id(db: AsyncSession):
     return results
 
 
-async def get_genre_names(db: AsyncSession):
+async def get_genre_names(db: AsyncSession, redis_client: redis.Redis):
+    key = "genres"
+    cached_result = await get_cache(key,redis_client)
+    if cached_result is not None:
+        return cached_result
     genres = (await db.scalars(select(Genre))).all()
     results = {}
     for genre in genres:
-        results[genre.id] = genre.name
+        results[str(genre.id)] = genre.name
+    await set_cache(key,86400,results,redis_client)
     return results
 
 
@@ -90,7 +96,7 @@ async def get_or_fetch(
     }
 
     media = tmdb_response.get("results")
-    genres_info = await get_genre_names(db)
+    genres_info = await get_genre_names(db,redis_client)
     for item in media:
         movie_info = get_media_info(item, media_type.value, genres_info)
         results.append(movie_info)
@@ -171,7 +177,7 @@ class MediaService:
         db: AsyncSession,
     ):
         media = await get_by_id(client, redis_client, tmdb_id, media_type)
-        genres_info = await get_genre_names(db)
+        genres_info = await get_genre_names(db,redis_client)
         return get_media_info(media, media_type.value, genres_info)
 
     async def set_media_activity(
@@ -240,7 +246,7 @@ class MediaService:
             return existing_media.id
 
         media = await get_by_id(client, redis_client, tmdb_id, media_type)
-        genres_info = await get_genre_names(db)
+        genres_info = await get_genre_names(db,redis_client)
         data = get_media_info(media, media_type.value, genres_info)
         new_media = Media(
             tmdb_id=tmdb_id,

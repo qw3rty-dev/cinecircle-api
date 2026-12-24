@@ -14,7 +14,7 @@ def get_genres_name_by_id(genre_info, genre_ids):
         return []
     results = []
     for id in genre_ids:
-        results.append({"id": id, "name": genre_info[id]})
+        results.append({"id": id, "name": genre_info[str(id)]})
     return results
 
 
