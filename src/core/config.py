@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     BREVO_URL: str = "https://api.brevo.com/v3/smtp/email"
     GROQ_API_KEY: SecretStr
     RATE_LIMITING_STATUS: bool
+    CORS_ORIGINS: list[str]
 
     model_config = SettingsConfigDict(
         env_file=".env",

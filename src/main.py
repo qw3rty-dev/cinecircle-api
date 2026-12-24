@@ -14,6 +14,7 @@ from src.home.router import router
 from src.scheduler.scheduler import configure_scheduler, scheduler
 
 REDIS_URL = settings.REDIS_URL
+CORS_ORIGINS = settings.CORS_ORIGINS
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -40,14 +41,9 @@ app = FastAPI(
 app.include_router(api_router_v1)
 app.include_router(router)
 
-origins = [
-    "http://127.0.0.1:5500",
-    "http://localhost:5500",
-    "https://cinecircle-delta.vercel.app"
-            ]
 app.add_middleware(
         CORSMiddleware,
-        allow_origins=origins,
+        allow_origins=CORS_ORIGINS,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"]
