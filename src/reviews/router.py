@@ -24,15 +24,15 @@ from .schemas import (
     CommentResponse,
     CreateComment,
     CreateReviewRequest,
-    MyReviewResponse,
     NewCommentResponse,
     PaginatedCommentResponse,
-    PaginatedMyReviewResponse,
     PaginatedReviewResponse,
+    PaginatedUserReviewResponse,
     ReviewResponse,
     ReviewSummaryResponse,
     UpdateCommentRequest,
     UpdateReviewRequest,
+    UserReviewResponse,
     VoteResponse,
 )
 from .service import ReviewService
@@ -43,7 +43,7 @@ router = APIRouter(prefix="/reviews", tags=["reviews"])
 review_service = ReviewService()
 
 
-@router.post("", response_model=MyReviewResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=UserReviewResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("30/minute")
 @limiter.limit("3/second")
 async def add_review(
@@ -181,7 +181,7 @@ async def get_tmdb_review_summary(
 
 
 @router.get(
-    "/me", response_model=PaginatedMyReviewResponse, status_code=status.HTTP_200_OK
+    "/me", response_model=PaginatedUserReviewResponse, status_code=status.HTTP_200_OK
 )
 @limiter.limit("120/minute")
 @limiter.limit("10/second")
@@ -196,8 +196,28 @@ async def get_my_reviews(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_verified_user),
 ):
-    return await review_service.get_my_reviews(
-        search, rating, sort_by, sort_order, limit, page, db, current_user
+    return await review_service.get_user_reviews(
+       current_user.id, search, rating, sort_by, sort_order, limit, page, db, current_user
+    )
+@router.get(
+    "/user/{user_id}", response_model=PaginatedUserReviewResponse, status_code=status.HTTP_200_OK
+)
+@limiter.limit("120/minute")
+@limiter.limit("10/second")
+async def get_user_reviews(
+    request: Request,
+    user_id: int,
+    search: str | None = Query(default=None),
+    rating: Rating | None = Query(default=None, ge=1, le=5),
+    sort_by: SortMyReviews = Query(default=SortMyReviews.created_at),
+    sort_order: SortOrder = Query(default=SortOrder.desc),
+    limit: int | None = Query(default=20, ge=1, le=100),
+    page: int | None = Query(default=1, ge=1),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_verified_user),
+):
+    return await review_service.get_user_reviews(
+       user_id, search, rating, sort_by, sort_order, limit, page, db, current_user
     )
 
 
@@ -239,7 +259,7 @@ async def get_comments(
 
 
 @router.patch(
-    "/{review_id}", response_model=MyReviewResponse, status_code=status.HTTP_200_OK
+    "/{review_id}", response_model=UserReviewResponse, status_code=status.HTTP_200_OK
 )
 @limiter.limit("120/minute")
 @limiter.limit("10/second")

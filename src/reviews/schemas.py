@@ -72,7 +72,7 @@ class PaginatedReviewResponse(
     model_config = ConfigDict(from_attributes=True)
 
 
-class MyReviewResponse(
+class UserReviewResponse(
     BaseModel
 ):  ## single author(current_user), single media (used in add & edit review)
     id: int
@@ -86,11 +86,11 @@ class MyReviewResponse(
     model_config = ConfigDict(from_attributes=True)
 
 
-class PaginatedMyReviewResponse(
+class PaginatedUserReviewResponse(
     BaseModel
-):  ## multiple reviews of multiple media made by current user (used in get my reviews)
+):  ## multiple reviews of multiple media made by users (used in get my reviews and get user reviews)
     meta: PaginationMeta
-    results: list[MyReviewResponse]
+    results: list[UserReviewResponse]
     model_config = ConfigDict(from_attributes=True)
 
 

@@ -175,7 +175,7 @@ async def extract_reviews_by_tmdb_id(
     return reviews, media, total
 
 
-async def extract_my_reviews(
+async def extract_user_reviews(
     user_id: int,
     search: str,
     rating: Rating,
@@ -185,13 +185,23 @@ async def extract_my_reviews(
     page: int,
     db: AsyncSession,
 ):
+    existing_user = await db.scalar(
+            select(
+                exists().where(
+                    User.id == user_id,
+                    User.is_deleted.is_(False),
+                )
+            )
+        )
+    if not existing_user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail="User not found")
     query = select(Review).where(Review.user_id == user_id)
     query = query.join(Review.media).options(selectinload(Review.media))
 
     if search:
         query = query.where(
             or_(
-                Review.content.ilike(f"%{search}%"),
+                Review.content.ilike(f"%{search.strip()}%"),
                 Media.title.ilike(f"%{search.strip()}%"),
             )
         )
@@ -482,9 +492,10 @@ class ReviewService:
             )
         await db.delete(comment)
         await db.commit()
-
-    async def get_my_reviews(
+    
+    async def get_user_reviews(
         self,
+        user_id: int,
         search: str,
         rating: Rating,
         sort_by: SortMyReviews,
@@ -492,11 +503,11 @@ class ReviewService:
         limit: int,
         page: int,
         db: AsyncSession,
-        current_user: User,
+        current_user: User
     ):
 
-        reviews, total = await extract_my_reviews(
-            current_user.id, search, rating, sort_by, sort_order, limit, page, db
+        reviews, total = await extract_user_reviews(
+            user_id, search, rating, sort_by, sort_order, limit, page, db
         )
         review_ids = [review.id for review in reviews]
         vote_counts, my_vote_types = await extract_votes_of_reviews(
