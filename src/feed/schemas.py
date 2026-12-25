@@ -1,13 +1,13 @@
 from pydantic import BaseModel, ConfigDict
 
 from src.common.schemas import PaginationMeta
-from src.media.schemas import MovieResult, TvResult
+from src.media.schemas import MovieCard, TvCard
 from src.reviews.schemas import MediaResponse, ReviewInfo
 
 
 class RecommendationResponse(BaseModel):
     page: int
-    results: list[MovieResult | TvResult]
+    results: list[MovieCard | TvCard]
     model_config = ConfigDict(from_attributes=True)
 
 
