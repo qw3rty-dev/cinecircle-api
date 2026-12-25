@@ -96,7 +96,7 @@ async def trending_tv(
 
 
 @router.get(
-    "/{id}", response_model=MovieResult | TvResult, status_code=status.HTTP_200_OK
+    "/{tmdb_id}", response_model=MovieResult | TvResult, status_code=status.HTTP_200_OK
 )
 @limiter.limit("60/minute")
 @limiter.limit("5/second")
