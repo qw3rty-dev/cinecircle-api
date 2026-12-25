@@ -4,6 +4,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.dialects.postgresql import insert
 
 from src.common.utils import get_detailed_media_info, get_media_info
 from src.enums import MediaActivityType, MediaType, SearchMediaType
@@ -189,7 +190,6 @@ class MediaService:
         client: httpx.AsyncClient
     ):
         data = await get_recommendation(media_type, tmdb_id, page, redis_client, client)
-        # return recommendations
         results = []
         recommendation_response = {
             "page": page,
@@ -203,6 +203,8 @@ class MediaService:
 
         recommendation_response["results"] = results
         return recommendation_response
+
+
     async def set_media_activity(
         self,
         tmdb_id: int,
@@ -271,34 +273,36 @@ class MediaService:
         media = await get_by_id(client, redis_client, tmdb_id, media_type)
         genres_info = await get_genre_names(db,redis_client)
         data = get_detailed_media_info(media, media_type.value, genres_info)
-        new_media = Media(
-            tmdb_id=tmdb_id,
-            media_type=media_type,
-            title=data.get("title") or data.get("name"),
-            premiere_date=data.get("release_date") or data.get("first_air_date"),
-            poster_path=data.get("poster_path"),
-        )
-        db.add(new_media)
-        await db.flush()
-
-        for genre in data.get("genres"):
-            genre_media_object = MediaGenre(media_id=new_media.id, genre_id=genre["id"])
-            db.add(genre_media_object)
-
-        try:
-            await db.commit()
-            await db.refresh(new_media)
-
-        except IntegrityError:
-            await db.rollback()
-            existing_media = await db.scalar(
-                select(Media).where(
+        new_media = (
+            insert(Media).values(
+                tmdb_id=tmdb_id,
+                media_type=media_type,
+                title=data.get("title") or data.get("name"),
+                premiere_date=data.get("release_date") or data.get("first_air_date"),
+                poster_path=data.get("poster_path"),
+            ).on_conflict_do_nothing(index_elements=["tmdb_id","media_type"]
+            ).returning(Media.id))
+        
+        media_id = await db.scalar(new_media)
+        if media_id is None:
+            media_id = await db.scalar(
+                select(Media.id).where(
                     Media.tmdb_id == tmdb_id, Media.media_type == media_type
                 )
             )
-            return existing_media.id
+            return media_id
 
-        return new_media.id
+        genres = data.get("genres") or []
+        if genres:
+            genre_rows = [
+                            {"media_id": media_id, "genre_id":genre["id"]}
+                            for genre in genres
+                        ]
+            genre_stmt = (insert(MediaGenre).values(genre_rows).on_conflict_do_nothing())
+            
+            await db.execute(genre_stmt)
+        await db.commit()
+        return media_id
 
     @staticmethod
     async def sync_genres(client: httpx.AsyncClient, db: AsyncSession):
